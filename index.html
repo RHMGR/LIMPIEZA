@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Registro de limpieza</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  :root {
+    --bg: #E9ECE8;
+    --hoja: #FFFFFF;
+    --tinta: #1C2A2B;
+    --suave: #5B6A6B;
+    --linea: #C9D1CC;
+    --acento: #2E4A52;
+    --ok: #2F7D4F;
+    --error: #B3261E;
+    --visor: #101819;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #121819;
+      --hoja: #1B2425;
+      --tinta: #E6EEEC;
+      --suave: #98A8A8;
+      --linea: #324041;
+      --acento: #8FB6BF;
+      --ok: #4CAF7A;
+      --error: #FF8A80;
+      --visor: #0A0F10;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--tinta);
+    font-family: "Segoe UI", Roboto, system-ui, -apple-system, sans-serif;
+    font-size: 16px;
+    line-height: 1.45;
+    padding: 12px 12px calc(20px + env(safe-area-inset-bottom));
+  }
+  .hoja {
+    max-width: 520px;
+    margin: 0 auto;
+    background: var(--hoja);
+    border: 1px solid var(--linea);
+    border-top: 6px solid var(--acento);
+    border-radius: 4px;
+    padding: 20px 18px 22px;
+  }
+  h1 { margin: 0; font-size: 1.45rem; font-weight: 700; letter-spacing: -0.01em; }
+  .sub { margin: 2px 0 18px; color: var(--suave); text-transform: capitalize; }
+  .campo { margin-bottom: 20px; }
+  .etq { display: block; font-size: 0.85rem; color: var(--suave); margin-bottom: 2px; }
+  .valor { font-size: 1.15rem; font-weight: 600; padding: 4px 0 6px; border-bottom: 1px solid var(--linea); }
+  .opcion { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--linea); font-size: 1.1rem; font-weight: 600; }
+  .opcion input { width: 20px; height: 20px; accent-color: var(--acento); }
+  .visor { margin-top: 8px; background: var(--visor); border-radius: 6px; overflow: hidden; aspect-ratio: 4 / 3; }
+  .visor video { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .previa { margin-top: 8px; width: 100%; border-radius: 6px; display: block; border: 1px solid var(--linea); }
+  .fila { display: flex; gap: 10px; margin-top: 10px; }
+  button { font: inherit; font-weight: 600; border-radius: 6px; padding: 13px 14px; min-height: 48px; cursor: pointer; }
+  button:focus-visible { outline: 3px solid var(--acento); outline-offset: 2px; }
+  .sec { flex: 1; background: transparent; color: var(--acento); border: 1.5px solid var(--acento); }
+  .prim { flex: 1; background: var(--acento); color: var(--hoja); border: 1.5px solid var(--acento); }
+  .enviar { width: 100%; background: var(--ok); color: #fff; border: 0; font-size: 1.1rem; margin-top: 6px; }
+  .enviar:disabled { background: var(--linea); color: var(--suave); cursor: not-allowed; }
+  .nota { margin: 10px 0 0; font-size: 0.88rem; color: var(--suave); }
+  .aviso { padding: 12px 14px; border-left: 4px solid var(--acento); background: color-mix(in srgb, var(--acento) 10%, transparent); border-radius: 3px; }
+  .aviso.ok { border-left-color: var(--ok); background: color-mix(in srgb, var(--ok) 12%, transparent); }
+  .aviso.error { border-left-color: var(--error); background: color-mix(in srgb, var(--error) 12%, transparent); }
+  .error { color: var(--error); margin: 0 0 12px; font-weight: 600; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main class="hoja">
+  <h1>Registro de limpieza</h1>
+  <p class="sub" id="fecha"></p>
+
+  <div id="estado" class="aviso" role="status">Cargando…</div>
+
+  <form id="form" hidden>
+    <div class="campo">
+      <span class="etq">Nombre</span>
+      <div class="valor" id="nombre"></div>
+    </div>
+
+    <div class="campo">
+      <span class="etq">Tarea</span>
+      <div id="tareaBox"></div>
+    </div>
+
+    <div class="campo">
+      <span class="etq">Foto de evidencia</span>
+      <div class="visor" id="visor" hidden><video id="video" playsinline muted></video></div>
+      <img id="previa" class="previa" alt="Foto tomada" hidden>
+      <div class="fila">
+        <button type="button" class="sec" id="btnCam">Abrir cámara</button>
+        <button type="button" class="prim" id="btnFoto" hidden>Tomar foto</button>
+        <button type="button" class="sec" id="btnRepetir" hidden>Repetir foto</button>
+      </div>
+      <p class="nota">La foto se toma en este momento. No se puede subir desde la galería.</p>
+    </div>
+
+    <p id="error" class="error" role="alert" hidden></p>
+    <button type="submit" class="enviar" id="btnEnviar" disabled>Ya limpié</button>
+  </form>
+</main>
+
+<script>
+  // Pega aquí la URL de la aplicación web de Apps Script (termina en /exec)
+  const API_URL = "https://script.google.com/macros/s/AKfycbwLIpqMhgXfLhdWpXL3zbLeqkql3caOH9W3Ui_2uNhoEZXcJpR60D9iakJdKda_ijzw/exec";
+
+  const tg = window.Telegram && window.Telegram.WebApp;
+  const $ = (id) => document.getElementById(id);
+  let estado = null, stream = null, foto = null, tareaSel = null;
+
+  function mensaje(texto, tipo) {
+    const e = $("estado");
+    e.textContent = texto;
+    e.className = "aviso " + (tipo || "");
+    e.hidden = false;
+  }
+  function setError(t) { const e = $("error"); e.textContent = t || ""; e.hidden = !t; }
+
+  function ahoraTexto() {
+    const d = new Date();
+    return {
+      fecha: d.toLocaleDateString("es-MX", { weekday: "long", day: "numeric", month: "long" }),
+      corta: d.toLocaleDateString("es-MX"),
+      hora: d.toLocaleTimeString("es-MX", { hour: "2-digit", minute: "2-digit" })
+    };
+  }
+
+  async function llamar(action, extra) {
+    const r = await fetch(API_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(Object.assign({ action: action, initData: tg.initData }, extra || {}))
+    });
+    return r.json();
+  }
+
+  async function iniciar() {
+    $("fecha").textContent = ahoraTexto().fecha;
+    if (!tg || !tg.initData) {
+      mensaje("Abre este formulario desde el botón del bot en Telegram.", "error");
+      return;
+    }
+    tg.ready();
+    tg.expand();
+
+    try { estado = await llamar("estado"); }
+    catch (e) { mensaje("No hay conexión. Revisa tu internet y vuelve a abrir el formulario.", "error"); return; }
+
+    if (!estado.ok) { mensaje(estado.error, "error"); return; }
+    if (estado.inhabil) { mensaje("Hoy no hay limpieza. ¡Buen descanso!"); return; }
+    if (!estado.tareas.length) { mensaje("Hoy no tienes tarea de limpieza asignada."); return; }
+
+    const pendientes = estado.tareas.filter((t) => !t.hecho);
+    if (!pendientes.length) { mensaje("Ya registraste todas tus tareas de hoy. Gracias.", "ok"); return; }
+    if (estado.fueraDeHora) { mensaje("Ya pasó la hora límite (" + estado.limite + ") para registrar.", "error"); return; }
+
+    $("nombre").textContent = estado.nombre;
+    const box = $("tareaBox");
+    if (pendientes.length === 1) {
+      tareaSel = pendientes[0].tarea;
+      box.innerHTML = '<div class="valor"></div>';
+      box.firstChild.textContent = tareaSel;
+    } else {
+      pendientes.forEach((t, i) => {
+        const l = document.createElement("label");
+        l.className = "opcion";
+        const r = document.createElement("input");
+        r.type = "radio"; r.name = "tarea"; r.value = t.tarea;
+        r.addEventListener("change", () => { tareaSel = t.tarea; reiniciarFoto(); validar(); });
+        l.appendChild(r);
+        l.appendChild(document.createTextNode(t.tarea));
+        box.appendChild(l);
+      });
+    }
+    $("estado").hidden = true;
+    $("form").hidden = false;
+    validar();
+  }
+
+  function validar() { $("btnEnviar").disabled = !(foto && tareaSel); }
+
+  // ---- Cámara en vivo (sin galería) ----
+  async function abrirCamara() {
+    setError("");
+    if (!tareaSel) { setError("Primero elige la tarea."); return; }
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      setError("Este teléfono no permite abrir la cámara desde Telegram. Actualiza Telegram e intenta de nuevo.");
+      return;
+    }
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: { ideal: "environment" }, width: { ideal: 1280 } }, audio: false
+      });
+    } catch (e) {
+      setError(e && e.name === "NotAllowedError"
+        ? "Telegram no tiene permiso para usar la cámara. Actívalo en Ajustes del teléfono > Apps > Telegram > Permisos > Cámara y vuelve a abrir el formulario."
+        : "No pude abrir la cámara. Cierra otras apps que la estén usando e intenta de nuevo.");
+      return;
+    }
+    const v = $("video");
+    v.srcObject = stream;
+    await v.play();
+    $("visor").hidden = false;
+    $("previa").hidden = true;
+    $("btnCam").hidden = true;
+    $("btnRepetir").hidden = true;
+    $("btnFoto").hidden = false;
+  }
+
+  function detenerCamara() {
+    if (stream) { stream.getTracks().forEach((t) => t.stop()); stream = null; }
+    $("video").srcObject = null;
+    $("visor").hidden = true;
+  }
+
+  function tomarFoto() {
+    const v = $("video");
+    if (!v.videoWidth) { setError("La cámara aún no está lista. Espera un segundo e intenta de nuevo."); return; }
+    const escala = Math.min(1, 1024 / v.videoWidth);
+    const w = Math.round(v.videoWidth * escala), h = Math.round(v.videoHeight * escala);
+    const c = document.createElement("canvas");
+    c.width = w; c.height = h;
+    const x = c.getContext("2d");
+    x.drawImage(v, 0, 0, w, h);
+
+    // Sello con nombre, tarea, fecha y hora sobre la propia foto
+    const t = ahoraTexto();
+    const sello = estado.nombre + " - " + tareaSel + " - " + t.corta + " " + t.hora;
+    const alto = Math.max(28, Math.round(h * 0.055));
+    x.fillStyle = "rgba(0,0,0,.6)";
+    x.fillRect(0, h - alto, w, alto);
+    x.fillStyle = "#fff";
+    x.font = Math.round(alto * 0.55) + "px sans-serif";
+    x.textBaseline = "middle";
+    x.fillText(sello, 10, h - alto / 2);
+
+    foto = c.toDataURL("image/jpeg", 0.7);
+    detenerCamara();
+    $("previa").src = foto;
+    $("previa").hidden = false;
+    $("btnFoto").hidden = true;
+    $("btnRepetir").hidden = false;
+    validar();
+  }
+
+  function reiniciarFoto() {
+    foto = null;
+    detenerCamara();
+    $("previa").hidden = true;
+    $("btnFoto").hidden = true;
+    $("btnRepetir").hidden = true;
+    $("btnCam").hidden = false;
+    validar();
+  }
+
+  $("btnCam").addEventListener("click", abrirCamara);
+  $("btnFoto").addEventListener("click", tomarFoto);
+  $("btnRepetir").addEventListener("click", () => { reiniciarFoto(); abrirCamara(); });
+  window.addEventListener("pagehide", detenerCamara);
+
+  // ---- Envío ----
+  $("form").addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    if (!foto || !tareaSel) return;
+    const b = $("btnEnviar");
+    b.disabled = true; b.textContent = "Enviando…"; setError("");
+    try {
+      const r = await llamar("registrar", { tarea: tareaSel, foto: foto });
+      if (!r.ok) throw new Error(r.error || "No se pudo registrar.");
+      $("form").hidden = true;
+      mensaje("Registro enviado a las " + r.hora + ". Ya puedes cerrar esta ventana.", "ok");
+      if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("success");
+      setTimeout(() => tg.close(), 2500);
+    } catch (e) {
+      setError(e.message || "No se pudo enviar. Revisa tu internet e intenta de nuevo.");
+      b.disabled = false; b.textContent = "Ya limpié";
+    }
+  });
+
+  iniciar();
+</script>
+</body>
+</html>
