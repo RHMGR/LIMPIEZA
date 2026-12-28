@@ -5,79 +5,184 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <title>Registro de limpieza</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src="config.js"></script>
 <style>
   :root {
-    --bg: #E9ECE8;
-    --hoja: #FFFFFF;
-    --tinta: #1C2A2B;
-    --suave: #5B6A6B;
-    --linea: #C9D1CC;
-    --acento: #2E4A52;
-    --ok: #2F7D4F;
+    --fondo: #BCD0E8;
+    --hoja: #F4F8FC;
+    --caja: #E3ECF7;
+    --linea: #B5C7DD;
+    --titulo: #7A3F14;
+    --texto: #26303B;
+    --suave: #55677B;
+    --azul: #1769D1;
+    --sobre-azul: #FFFFFF;
+    --ok: #1F8247;
+    --sobre-ok: #FFFFFF;
     --error: #B3261E;
-    --visor: #101819;
+    --visor: #0B1218;
   }
   @media (prefers-color-scheme: dark) {
     :root {
-      --bg: #121819;
-      --hoja: #1B2425;
-      --tinta: #E6EEEC;
-      --suave: #98A8A8;
-      --linea: #324041;
-      --acento: #8FB6BF;
-      --ok: #4CAF7A;
+      --fondo: #0F1824;
+      --hoja: #18263A;
+      --caja: #223452;
+      --linea: #33496A;
+      --titulo: #F2C48D;
+      --texto: #E8EEF6;
+      --suave: #9FB2C8;
+      --azul: #5AA2F0;
+      --sobre-azul: #0B1A2C;
+      --ok: #4CC27A;
+      --sobre-ok: #06210F;
       --error: #FF8A80;
-      --visor: #0A0F10;
+      --visor: #05090D;
     }
   }
   * { box-sizing: border-box; }
   body {
     margin: 0;
-    background: var(--bg);
-    color: var(--tinta);
-    font-family: "Segoe UI", Roboto, system-ui, -apple-system, sans-serif;
+    background: var(--fondo);
+    color: var(--texto);
+    font-family: "Nunito", "Segoe UI", Roboto, system-ui, -apple-system, sans-serif;
     font-size: 16px;
     line-height: 1.45;
-    padding: 12px 12px calc(20px + env(safe-area-inset-bottom));
+    padding: 14px 14px calc(24px + env(safe-area-inset-bottom));
   }
   .hoja {
     max-width: 520px;
     margin: 0 auto;
     background: var(--hoja);
     border: 1px solid var(--linea);
-    border-top: 6px solid var(--acento);
-    border-radius: 4px;
-    padding: 20px 18px 22px;
+    border-radius: 22px;
+    padding: 22px 18px 24px;
   }
-  h1 { margin: 0; font-size: 1.45rem; font-weight: 700; letter-spacing: -0.01em; }
-  .sub { margin: 2px 0 18px; color: var(--suave); text-transform: capitalize; }
-  .campo { margin-bottom: 20px; }
-  .etq { display: block; font-size: 0.85rem; color: var(--suave); margin-bottom: 2px; }
-  .valor { font-size: 1.15rem; font-weight: 600; padding: 4px 0 6px; border-bottom: 1px solid var(--linea); }
-  .opcion { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--linea); font-size: 1.1rem; font-weight: 600; }
-  .opcion input { width: 20px; height: 20px; accent-color: var(--acento); }
-  .visor { margin-top: 8px; background: var(--visor); border-radius: 6px; overflow: hidden; aspect-ratio: 4 / 3; }
+  .cabecera { display: flex; align-items: center; gap: 14px; margin-bottom: 6px; }
+  .cabecera svg { width: 104px; height: auto; flex: none; }
+  h1 { margin: 0; font-size: 1.75rem; line-height: 1.1; font-weight: 800; color: var(--titulo); }
+  .sub { margin: 10px 0 4px; color: var(--suave); font-weight: 600; }
+
+  .campo { margin: 22px 0; }
+  .etq { display: block; font-weight: 800; font-size: 1.05rem; color: var(--titulo); margin-bottom: 8px; }
+  .caja {
+    background: var(--caja);
+    border: 1.5px solid var(--linea);
+    border-radius: 14px;
+    padding: 14px 16px;
+    font-weight: 700;
+    font-size: 1.1rem;
+  }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 10px; }
+  .chip { position: relative; flex: 1 1 130px; }
+  .chip input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+  .chip-t {
+    display: block; text-align: center;
+    background: var(--caja);
+    border: 2px solid var(--linea);
+    border-radius: 14px;
+    padding: 14px 12px;
+    font-weight: 800; font-size: 1.1rem;
+  }
+  .chip input:checked + .chip-t, .chip-t.sel {
+    border-color: var(--azul);
+    background: color-mix(in srgb, var(--azul) 16%, var(--caja));
+  }
+  .chip input:focus-visible + .chip-t { outline: 3px solid var(--azul); outline-offset: 2px; }
+
+  .visor {
+    position: relative; margin-top: 4px;
+    background: var(--visor); border-radius: 14px; overflow: hidden; aspect-ratio: 4 / 3;
+  }
   .visor video { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .previa { margin-top: 8px; width: 100%; border-radius: 6px; display: block; border: 1px solid var(--linea); }
-  .fila { display: flex; gap: 10px; margin-top: 10px; }
-  button { font: inherit; font-weight: 600; border-radius: 6px; padding: 13px 14px; min-height: 48px; cursor: pointer; }
-  button:focus-visible { outline: 3px solid var(--acento); outline-offset: 2px; }
-  .sec { flex: 1; background: transparent; color: var(--acento); border: 1.5px solid var(--acento); }
-  .prim { flex: 1; background: var(--acento); color: var(--hoja); border: 1.5px solid var(--acento); }
-  .enviar { width: 100%; background: var(--ok); color: #fff; border: 0; font-size: 1.1rem; margin-top: 6px; }
-  .enviar:disabled { background: var(--linea); color: var(--suave); cursor: not-allowed; }
-  .nota { margin: 10px 0 0; font-size: 0.88rem; color: var(--suave); }
-  .aviso { padding: 12px 14px; border-left: 4px solid var(--acento); background: color-mix(in srgb, var(--acento) 10%, transparent); border-radius: 3px; }
-  .aviso.ok { border-left-color: var(--ok); background: color-mix(in srgb, var(--ok) 12%, transparent); }
-  .aviso.error { border-left-color: var(--error); background: color-mix(in srgb, var(--error) 12%, transparent); }
-  .error { color: var(--error); margin: 0 0 12px; font-weight: 600; }
+  .visor::after {
+    content: ""; position: absolute; inset: 14px; pointer-events: none;
+    background:
+      linear-gradient(#fff, #fff) top left / 26px 3px no-repeat,
+      linear-gradient(#fff, #fff) top left / 3px 26px no-repeat,
+      linear-gradient(#fff, #fff) top right / 26px 3px no-repeat,
+      linear-gradient(#fff, #fff) top right / 3px 26px no-repeat,
+      linear-gradient(#fff, #fff) bottom left / 26px 3px no-repeat,
+      linear-gradient(#fff, #fff) bottom left / 3px 26px no-repeat,
+      linear-gradient(#fff, #fff) bottom right / 26px 3px no-repeat,
+      linear-gradient(#fff, #fff) bottom right / 3px 26px no-repeat;
+  }
+  .previa { width: 100%; border-radius: 14px; display: block; border: 1.5px solid var(--linea); }
+
+  .obt-box { display: flex; flex-direction: column; align-items: center; gap: 6px; margin-top: 14px; }
+  .obt-box span { font-weight: 700; color: var(--suave); }
+  .obturador {
+    width: 76px; height: 76px; min-height: 0; padding: 0;
+    border-radius: 50%; border: 4px solid var(--azul); background: #fff;
+    display: grid; place-items: center; cursor: pointer;
+  }
+  .obturador::after { content: ""; width: 54px; height: 54px; border-radius: 50%; background: var(--azul); }
+  .obturador:focus-visible { outline: 3px solid var(--azul); outline-offset: 3px; }
+
+  .btn {
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    width: 100%; min-height: 54px; margin-top: 10px;
+    border-radius: 14px; border: 2px solid transparent;
+    font: inherit; font-weight: 800; font-size: 1.05rem; cursor: pointer;
+  }
+  .btn svg { width: 22px; height: 22px; }
+  .btn:focus-visible { outline: 3px solid var(--azul); outline-offset: 2px; }
+  .btn-azul { background: var(--azul); color: var(--sobre-azul); }
+  .btn-borde { background: transparent; border-color: var(--azul); color: var(--azul); }
+  .btn-ok { background: var(--ok); color: var(--sobre-ok); font-size: 1.15rem; }
+  .btn:disabled { background: var(--caja); color: var(--suave); border-color: var(--linea); cursor: not-allowed; }
+
+  .nota { margin: 10px 0 0; font-size: 0.9rem; color: var(--suave); }
+  .pista { margin: 8px 0 0; text-align: center; font-weight: 700; color: var(--suave); }
+  .error { color: var(--error); font-weight: 800; margin: 0 0 10px; }
+
+  .aviso {
+    margin-top: 16px; padding: 14px 16px; border-radius: 14px; font-weight: 700;
+    border-left: 5px solid var(--azul);
+    background: color-mix(in srgb, var(--azul) 12%, var(--caja));
+  }
+  .aviso.ok { border-left-color: var(--ok); background: color-mix(in srgb, var(--ok) 14%, var(--caja)); }
+  .aviso.error { border-left-color: var(--error); background: color-mix(in srgb, var(--error) 14%, var(--caja)); color: var(--texto); }
+
+  .exito { text-align: center; padding: 8px 0 0; }
+  .exito svg { width: 96px; height: 96px; }
+  .exito h2 { margin: 10px 0 4px; font-size: 1.6rem; font-weight: 800; color: var(--titulo); }
+  .exito p { margin: 0 0 14px; color: var(--suave); font-weight: 600; }
+  .check-c { fill: var(--ok); }
+  .check-p { fill: none; stroke: var(--sobre-ok); stroke-width: 7; stroke-linecap: round; stroke-linejoin: round;
+             stroke-dasharray: 60; stroke-dashoffset: 60; animation: trazo .5s .15s ease-out forwards; }
+  @keyframes trazo { to { stroke-dashoffset: 0; } }
+  @media (prefers-reduced-motion: reduce) { .check-p { animation: none; stroke-dashoffset: 0; } }
+
   [hidden] { display: none !important; }
 </style>
 </head>
 <body>
 <main class="hoja">
-  <h1>Registro de limpieza</h1>
+
+  <div class="cabecera">
+    <svg viewBox="0 0 130 110" aria-hidden="true">
+      <path d="M16 18 L19 27 L28 30 L19 33 L16 42 L13 33 L4 30 L13 27 Z" fill="#F6C453" transform="translate(0,-12)"/>
+      <path d="M76 14 L78 20 L84 22 L78 24 L76 30 L74 24 L68 22 L74 20 Z" fill="#F6C453"/>
+      <path d="M14 56 H70 L64 100 Q63 104 58 104 H26 Q21 104 20 100 Z" fill="#7E93AB"/>
+      <path d="M18 56 Q42 22 66 56" stroke="#4C6079" stroke-width="4" fill="none" stroke-linecap="round"/>
+      <ellipse cx="42" cy="56" rx="28" ry="6" fill="#DCEBFA"/>
+      <circle cx="30" cy="42" r="5" fill="#fff" stroke="#5AA2F0" stroke-width="2"/>
+      <circle cx="50" cy="34" r="4" fill="#fff" stroke="#5AA2F0" stroke-width="2"/>
+      <circle cx="58" cy="46" r="3" fill="#fff" stroke="#5AA2F0" stroke-width="2"/>
+      <line x1="104" y1="8" x2="96" y2="68" stroke="#8A4B1F" stroke-width="6" stroke-linecap="round"/>
+      <path d="M84 70 H110 L118 104 H78 Z" fill="#F0B64A"/>
+      <line x1="90" y1="72" x2="86" y2="104" stroke="#C98A1E" stroke-width="2"/>
+      <line x1="97" y1="72" x2="97" y2="104" stroke="#C98A1E" stroke-width="2"/>
+      <line x1="104" y1="72" x2="108" y2="104" stroke="#C98A1E" stroke-width="2"/>
+      <rect x="84" y="65" width="26" height="8" rx="2" fill="#8A4B1F"/>
+    </svg>
+    <h1>Registro de limpieza</h1>
+  </div>
   <p class="sub" id="fecha"></p>
 
   <div id="estado" class="aviso" role="status">Cargando…</div>
@@ -85,35 +190,50 @@
   <form id="form" hidden>
     <div class="campo">
       <span class="etq">Nombre</span>
-      <div class="valor" id="nombre"></div>
+      <div class="caja" id="nombre"></div>
     </div>
 
     <div class="campo">
-      <span class="etq">Tarea</span>
-      <div id="tareaBox"></div>
+      <span class="etq">Área que limpiaste hoy</span>
+      <div class="chips" id="tareaBox"></div>
     </div>
 
     <div class="campo">
-      <span class="etq">Foto de evidencia</span>
+      <span class="etq">Tu evidencia</span>
       <div class="visor" id="visor" hidden><video id="video" playsinline muted></video></div>
       <img id="previa" class="previa" alt="Foto tomada" hidden>
-      <div class="fila">
-        <button type="button" class="sec" id="btnCam">Abrir cámara</button>
-        <button type="button" class="prim" id="btnFoto" hidden>Tomar foto</button>
-        <button type="button" class="sec" id="btnRepetir" hidden>Repetir foto</button>
+
+      <button type="button" class="btn btn-azul" id="btnCam">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/></svg>
+        Abrir cámara
+      </button>
+      <div class="obt-box" id="obtBox" hidden>
+        <button type="button" class="obturador" id="btnFoto" aria-label="Tomar foto"></button>
+        <span>Tomar foto</span>
       </div>
+      <button type="button" class="btn btn-borde" id="btnRepetir" hidden>Repetir foto</button>
+
       <p class="nota">La foto se toma en este momento. No se puede subir desde la galería.</p>
     </div>
 
     <p id="error" class="error" role="alert" hidden></p>
-    <button type="submit" class="enviar" id="btnEnviar" disabled>Ya limpié</button>
+    <button type="submit" class="btn btn-ok" id="btnEnviar" disabled>Ya limpié</button>
+    <p class="pista" id="pista">Toma la foto para activar el botón.</p>
   </form>
+
+  <section class="exito" id="exito" hidden>
+    <svg viewBox="0 0 100 100" aria-hidden="true">
+      <circle class="check-c" cx="50" cy="50" r="46"/>
+      <path class="check-p" d="M28 52 L44 67 L73 36"/>
+    </svg>
+    <h2 id="exitoTitulo">¡Listo!</h2>
+    <p id="exitoTexto"></p>
+    <button type="button" class="btn btn-azul" id="btnCerrar">Cerrar</button>
+  </section>
+
 </main>
 
 <script>
-  // Pega aquí la URL de la aplicación web de Apps Script (termina en /exec)
-  const API_URL = "https://script.google.com/macros/s/AKfycbwLIpqMhgXfLhdWpXL3zbLeqkql3caOH9W3Ui_2uNhoEZXcJpR60D9iakJdKda_ijzw/exec";
-
   const tg = window.Telegram && window.Telegram.WebApp;
   const $ = (id) => document.getElementById(id);
   let estado = null, stream = null, foto = null, tareaSel = null;
@@ -128,8 +248,10 @@
 
   function ahoraTexto() {
     const d = new Date();
+    let f = d.toLocaleDateString("es-MX", { weekday: "long", day: "numeric", month: "long" });
+    f = f.charAt(0).toUpperCase() + f.slice(1);
     return {
-      fecha: d.toLocaleDateString("es-MX", { weekday: "long", day: "numeric", month: "long" }),
+      fecha: f,
       corta: d.toLocaleDateString("es-MX"),
       hora: d.toLocaleTimeString("es-MX", { hour: "2-digit", minute: "2-digit" })
     };
@@ -146,6 +268,10 @@
 
   async function iniciar() {
     $("fecha").textContent = ahoraTexto().fecha;
+    if (typeof API_URL === "undefined") {
+      mensaje("Falta el archivo config.js con la dirección del sistema.", "error");
+      return;
+    }
     if (!tg || !tg.initData) {
       mensaje("Abre este formulario desde el botón del bot en Telegram.", "error");
       return;
@@ -166,19 +292,28 @@
 
     $("nombre").textContent = estado.nombre;
     const box = $("tareaBox");
+    box.innerHTML = "";
     if (pendientes.length === 1) {
       tareaSel = pendientes[0].tarea;
-      box.innerHTML = '<div class="valor"></div>';
-      box.firstChild.textContent = tareaSel;
+      const c = document.createElement("div");
+      c.className = "chip";
+      const s = document.createElement("span");
+      s.className = "chip-t sel";
+      s.textContent = tareaSel;
+      c.appendChild(s);
+      box.appendChild(c);
     } else {
-      pendientes.forEach((t, i) => {
+      pendientes.forEach((t) => {
         const l = document.createElement("label");
-        l.className = "opcion";
+        l.className = "chip";
         const r = document.createElement("input");
         r.type = "radio"; r.name = "tarea"; r.value = t.tarea;
         r.addEventListener("change", () => { tareaSel = t.tarea; reiniciarFoto(); validar(); });
+        const s = document.createElement("span");
+        s.className = "chip-t";
+        s.textContent = t.tarea;
         l.appendChild(r);
-        l.appendChild(document.createTextNode(t.tarea));
+        l.appendChild(s);
         box.appendChild(l);
       });
     }
@@ -187,12 +322,15 @@
     validar();
   }
 
-  function validar() { $("btnEnviar").disabled = !(foto && tareaSel); }
+  function validar() {
+    $("btnEnviar").disabled = !(foto && tareaSel);
+    $("pista").hidden = !!(foto && tareaSel);
+  }
 
   // ---- Cámara en vivo (sin galería) ----
   async function abrirCamara() {
     setError("");
-    if (!tareaSel) { setError("Primero elige la tarea."); return; }
+    if (!tareaSel) { setError("Primero elige el área que limpiaste."); return; }
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
       setError("Este teléfono no permite abrir la cámara desde Telegram. Actualiza Telegram e intenta de nuevo.");
       return;
@@ -214,13 +352,14 @@
     $("previa").hidden = true;
     $("btnCam").hidden = true;
     $("btnRepetir").hidden = true;
-    $("btnFoto").hidden = false;
+    $("obtBox").hidden = false;
   }
 
   function detenerCamara() {
     if (stream) { stream.getTracks().forEach((t) => t.stop()); stream = null; }
     $("video").srcObject = null;
     $("visor").hidden = true;
+    $("obtBox").hidden = true;
   }
 
   function tomarFoto() {
@@ -248,7 +387,6 @@
     detenerCamara();
     $("previa").src = foto;
     $("previa").hidden = false;
-    $("btnFoto").hidden = true;
     $("btnRepetir").hidden = false;
     validar();
   }
@@ -257,7 +395,6 @@
     foto = null;
     detenerCamara();
     $("previa").hidden = true;
-    $("btnFoto").hidden = true;
     $("btnRepetir").hidden = true;
     $("btnCam").hidden = false;
     validar();
@@ -266,6 +403,7 @@
   $("btnCam").addEventListener("click", abrirCamara);
   $("btnFoto").addEventListener("click", tomarFoto);
   $("btnRepetir").addEventListener("click", () => { reiniciarFoto(); abrirCamara(); });
+  $("btnCerrar").addEventListener("click", () => tg.close());
   window.addEventListener("pagehide", detenerCamara);
 
   // ---- Envío ----
@@ -278,9 +416,11 @@
       const r = await llamar("registrar", { tarea: tareaSel, foto: foto });
       if (!r.ok) throw new Error(r.error || "No se pudo registrar.");
       $("form").hidden = true;
-      mensaje("Registro enviado a las " + r.hora + ". Ya puedes cerrar esta ventana.", "ok");
+      $("estado").hidden = true;
+      $("exitoTitulo").textContent = "¡Listo, " + estado.nombre + "!";
+      $("exitoTexto").textContent = "Tu limpieza de " + tareaSel + " quedó registrada a las " + r.hora + ".";
+      $("exito").hidden = false;
       if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("success");
-      setTimeout(() => tg.close(), 2500);
     } catch (e) {
       setError(e.message || "No se pudo enviar. Revisa tu internet e intenta de nuevo.");
       b.disabled = false; b.textContent = "Ya limpié";
