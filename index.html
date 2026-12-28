@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="light dark">
+<meta name="color-scheme" content="light">
 <title>Registro de limpieza</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -12,38 +12,21 @@
 <script src="config.js"></script>
 <style>
   :root {
-    --fondo: #BCD0E8;
-    --hoja: #F4F8FC;
-    --caja: #E3ECF7;
-    --linea: #B5C7DD;
-    --titulo: #7A3F14;
-    --texto: #26303B;
-    --suave: #55677B;
-    --azul: #1769D1;
+    --fondo: #B0C4DE;
+    --caja: #D7E0ED;
+    --linea: #93AACB;
+    --titulo: #7A3A10;
+    --texto: #2A2F36;
+    --suave: #34475E;
+    --azul: #0A6CD6;
     --sobre-azul: #FFFFFF;
-    --ok: #1F8247;
+    --ok: #1B7A42;
     --sobre-ok: #FFFFFF;
-    --error: #B3261E;
+    --error: #A3231A;
     --visor: #0B1218;
   }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --fondo: #0F1824;
-      --hoja: #18263A;
-      --caja: #223452;
-      --linea: #33496A;
-      --titulo: #F2C48D;
-      --texto: #E8EEF6;
-      --suave: #9FB2C8;
-      --azul: #5AA2F0;
-      --sobre-azul: #0B1A2C;
-      --ok: #4CC27A;
-      --sobre-ok: #06210F;
-      --error: #FF8A80;
-      --visor: #05090D;
-    }
-  }
   * { box-sizing: border-box; }
+  html { background: var(--fondo); }
   body {
     margin: 0;
     background: var(--fondo);
@@ -51,28 +34,23 @@
     font-family: "Nunito", "Segoe UI", Roboto, system-ui, -apple-system, sans-serif;
     font-size: 16px;
     line-height: 1.45;
-    padding: 14px 14px calc(24px + env(safe-area-inset-bottom));
+    padding: 18px 18px calc(28px + env(safe-area-inset-bottom));
   }
-  .hoja {
-    max-width: 520px;
-    margin: 0 auto;
-    background: var(--hoja);
-    border: 1px solid var(--linea);
-    border-radius: 22px;
-    padding: 22px 18px 24px;
-  }
-  .cabecera { display: flex; align-items: center; gap: 14px; margin-bottom: 6px; }
-  .cabecera svg { width: 104px; height: auto; flex: none; }
-  h1 { margin: 0; font-size: 1.75rem; line-height: 1.1; font-weight: 800; color: var(--titulo); }
-  .sub { margin: 10px 0 4px; color: var(--suave); font-weight: 600; }
+  .hoja { max-width: 520px; margin: 0 auto; }
 
-  .campo { margin: 22px 0; }
-  .etq { display: block; font-weight: 800; font-size: 1.05rem; color: var(--titulo); margin-bottom: 8px; }
+  .logo { display: block; margin-bottom: 14px; }
+  .logo img { width: 96px; height: 96px; border-radius: 50%; object-fit: cover; display: block; }
+  .logo svg { width: 110px; height: auto; display: block; }
+  h1 { margin: 0; font-size: 2rem; line-height: 1.1; font-weight: 800; color: var(--titulo); }
+  .sub { margin: 8px 0 0; color: var(--suave); font-weight: 700; }
+
+  .campo { margin: 26px 0; }
+  .etq { display: block; font-weight: 800; font-size: 1.1rem; color: var(--titulo); margin-bottom: 8px; }
   .caja {
     background: var(--caja);
     border: 1.5px solid var(--linea);
-    border-radius: 14px;
-    padding: 14px 16px;
+    border-radius: 10px;
+    padding: 13px 16px;
     font-weight: 700;
     font-size: 1.1rem;
   }
@@ -84,19 +62,20 @@
     display: block; text-align: center;
     background: var(--caja);
     border: 2px solid var(--linea);
-    border-radius: 14px;
+    border-radius: 10px;
     padding: 14px 12px;
     font-weight: 800; font-size: 1.1rem;
   }
   .chip input:checked + .chip-t, .chip-t.sel {
     border-color: var(--azul);
-    background: color-mix(in srgb, var(--azul) 16%, var(--caja));
+    background: #fff;
+    box-shadow: 0 0 0 2px var(--azul) inset;
   }
   .chip input:focus-visible + .chip-t { outline: 3px solid var(--azul); outline-offset: 2px; }
 
   .visor {
     position: relative; margin-top: 4px;
-    background: var(--visor); border-radius: 14px; overflow: hidden; aspect-ratio: 4 / 3;
+    background: var(--visor); border-radius: 10px; overflow: hidden; aspect-ratio: 4 / 3;
   }
   .visor video { width: 100%; height: 100%; object-fit: cover; display: block; }
   .visor::after {
@@ -111,10 +90,10 @@
       linear-gradient(#fff, #fff) bottom right / 26px 3px no-repeat,
       linear-gradient(#fff, #fff) bottom right / 3px 26px no-repeat;
   }
-  .previa { width: 100%; border-radius: 14px; display: block; border: 1.5px solid var(--linea); }
+  .previa { width: 100%; border-radius: 10px; display: block; border: 1.5px solid var(--linea); }
 
   .obt-box { display: flex; flex-direction: column; align-items: center; gap: 6px; margin-top: 14px; }
-  .obt-box span { font-weight: 700; color: var(--suave); }
+  .obt-box span { font-weight: 800; color: var(--suave); }
   .obturador {
     width: 76px; height: 76px; min-height: 0; padding: 0;
     border-radius: 50%; border: 4px solid var(--azul); background: #fff;
@@ -126,32 +105,32 @@
   .btn {
     display: flex; align-items: center; justify-content: center; gap: 8px;
     width: 100%; min-height: 54px; margin-top: 10px;
-    border-radius: 14px; border: 2px solid transparent;
+    border-radius: 10px; border: 2px solid transparent;
     font: inherit; font-weight: 800; font-size: 1.05rem; cursor: pointer;
   }
   .btn svg { width: 22px; height: 22px; }
   .btn:focus-visible { outline: 3px solid var(--azul); outline-offset: 2px; }
   .btn-azul { background: var(--azul); color: var(--sobre-azul); }
   .btn-borde { background: transparent; border-color: var(--azul); color: var(--azul); }
-  .btn-ok { background: var(--ok); color: var(--sobre-ok); font-size: 1.15rem; }
+  .btn-ok { background: var(--azul); color: var(--sobre-azul); font-size: 1.15rem; }
   .btn:disabled { background: var(--caja); color: var(--suave); border-color: var(--linea); cursor: not-allowed; }
 
-  .nota { margin: 10px 0 0; font-size: 0.9rem; color: var(--suave); }
-  .pista { margin: 8px 0 0; text-align: center; font-weight: 700; color: var(--suave); }
+  .nota { margin: 10px 0 0; font-size: 0.92rem; color: var(--suave); font-weight: 600; }
+  .pista { margin: 10px 0 0; text-align: center; font-weight: 700; color: var(--suave); }
   .error { color: var(--error); font-weight: 800; margin: 0 0 10px; }
 
   .aviso {
-    margin-top: 16px; padding: 14px 16px; border-radius: 14px; font-weight: 700;
+    margin-top: 18px; padding: 14px 16px; border-radius: 10px; font-weight: 700;
     border-left: 5px solid var(--azul);
-    background: color-mix(in srgb, var(--azul) 12%, var(--caja));
+    background: var(--caja);
   }
-  .aviso.ok { border-left-color: var(--ok); background: color-mix(in srgb, var(--ok) 14%, var(--caja)); }
-  .aviso.error { border-left-color: var(--error); background: color-mix(in srgb, var(--error) 14%, var(--caja)); color: var(--texto); }
+  .aviso.ok { border-left-color: var(--ok); }
+  .aviso.error { border-left-color: var(--error); }
 
   .exito { text-align: center; padding: 8px 0 0; }
   .exito svg { width: 96px; height: 96px; }
-  .exito h2 { margin: 10px 0 4px; font-size: 1.6rem; font-weight: 800; color: var(--titulo); }
-  .exito p { margin: 0 0 14px; color: var(--suave); font-weight: 600; }
+  .exito h2 { margin: 10px 0 4px; font-size: 1.7rem; font-weight: 800; color: var(--titulo); }
+  .exito p { margin: 0 0 14px; color: var(--suave); font-weight: 700; }
   .check-c { fill: var(--ok); }
   .check-p { fill: none; stroke: var(--sobre-ok); stroke-width: 7; stroke-linecap: round; stroke-linejoin: round;
              stroke-dasharray: 60; stroke-dashoffset: 60; animation: trazo .5s .15s ease-out forwards; }
@@ -164,8 +143,9 @@
 <body>
 <main class="hoja">
 
-  <div class="cabecera">
-    <svg viewBox="0 0 130 110" aria-hidden="true">
+  <div class="logo">
+    <img id="logoImg" src="logo.png" alt="" onerror="this.hidden=true;document.getElementById('logoSvg').hidden=false">
+    <svg id="logoSvg" viewBox="0 0 130 110" aria-hidden="true" hidden>
       <path d="M16 18 L19 27 L28 30 L19 33 L16 42 L13 33 L4 30 L13 27 Z" fill="#F6C453" transform="translate(0,-12)"/>
       <path d="M76 14 L78 20 L84 22 L78 24 L76 30 L74 24 L68 22 L74 20 Z" fill="#F6C453"/>
       <path d="M14 56 H70 L64 100 Q63 104 58 104 H26 Q21 104 20 100 Z" fill="#7E93AB"/>
@@ -181,8 +161,9 @@
       <line x1="104" y1="72" x2="108" y2="104" stroke="#C98A1E" stroke-width="2"/>
       <rect x="84" y="65" width="26" height="8" rx="2" fill="#8A4B1F"/>
     </svg>
-    <h1>Registro de limpieza</h1>
   </div>
+
+  <h1>Registro de limpieza</h1>
   <p class="sub" id="fecha"></p>
 
   <div id="estado" class="aviso" role="status">Cargando…</div>
@@ -194,7 +175,7 @@
     </div>
 
     <div class="campo">
-      <span class="etq">Área que limpiaste hoy</span>
+      <span class="etq">¿Qué área limpiaste hoy?</span>
       <div class="chips" id="tareaBox"></div>
     </div>
 
@@ -278,6 +259,7 @@
     }
     tg.ready();
     tg.expand();
+    try { tg.setHeaderColor("#B0C4DE"); tg.setBackgroundColor("#B0C4DE"); } catch (e) {}
 
     try { estado = await llamar("estado"); }
     catch (e) { mensaje("No hay conexión. Revisa tu internet y vuelve a abrir el formulario.", "error"); return; }
